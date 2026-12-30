@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "_OLE") (type "KiCad") (uri "${KIPRJMOD}/OpenLedEarring.kicad_sym") (options "") (descr ""))
+)

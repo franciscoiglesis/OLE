@@ -1,0 +1,6 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "Connector_OLE") (type "KiCad") (uri "${KIPRJMOD}/Connector_OLE.pretty") (options "") (descr "OLE programming pads"))
+	(lib (name "Capacitor_OLE") (type "KiCad") (uri "${KIPRJMOD}/Capacitor_OLE.pretty") (options "") (descr "OLE hand-formed supercapacitors"))
+	(lib (name "OLE_NoSilk") (type "KiCad") (uri "${KIPRJMOD}/OLE_NoSilk.pretty") (options "") (descr "OLE component footprints without silkscreen"))
+)

@@ -1,0 +1,58 @@
+# Local workflow, credentials and editor settings
+/generate.py
+/AGENTS.md
+/.agents/
+/.codex/
+/.aws/
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# KiCad session state, backups and local library caches
+*.kicad_prl
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*-backups/
+*.lck
+_autosave-*
+fp-info-cache
+*-cache.lib
+*-rescue.lib
+
+# Unused board variant and unapplied charger experiment
+/board/2x1.kicad_pcb
+/board/OLE-carga-305mA.patch
+
+# Version the order files in /production. Skip local exports and backups.
+/board/production/
+/production/backups/
+fabrication-toolkit-options.json
+/dist/
+/board/*.gbr
+/board/*.drl
+/board/*.gbrjob
+/board/*.pos
+/board/*.rpt
+/board/*.net
+
+# Python caches and local environments
+.cache/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Keep only deliberate release images outside the PlatformIO build tree
+*.elf
+*.eep
+*.o
+*.map
+*.hex
+*.bin
+!/firmware/releases/*/OLE-ATtiny1616-*.hex
+!/firmware/releases/*/OLE-ATtiny1616-*.bin
