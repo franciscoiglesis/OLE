@@ -25,6 +25,7 @@ The electrical values below are design targets or calculations.
 
 | Task | Files |
 | --- | --- |
+| Charge OLE and use the button | [Illustrated quick guide](docs/quick-start.svg) |
 | Open the hardware in KiCad 10 | [Project](board/OLE.kicad_pro) · [Schematic](board/OLE.kicad_sch) · [PCB](board/OLE.kicad_pcb) |
 | Order the board and assembly | [Gerbers and drills](production/OLE.zip) · [BOM](production/OLE_bom.csv) · [CPL](production/OLE_positions.csv) |
 | Flash the prebuilt firmware | [Intel HEX](firmware/releases/1.0.0/OLE-ATtiny1616-1.0.0.hex) · [Raw BIN](firmware/releases/1.0.0/OLE-ATtiny1616-1.0.0.bin) · [SHA-256](firmware/releases/1.0.0/SHA256SUMS) |
