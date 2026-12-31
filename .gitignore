@@ -29,11 +29,12 @@ fp-info-cache
 /board/2x1.kicad_pcb
 /board/OLE-carga-305mA.patch
 
-# Version the order files in /production. Skip local exports and backups.
-/board/production/
-/production/backups/
-fabrication-toolkit-options.json
+# Local release assets and fabrication exports
 /dist/
+/firmware/releases/
+/production/
+/board/production/
+fabrication-toolkit-options.json
 /board/*.gbr
 /board/*.drl
 /board/*.gbrjob
@@ -47,12 +48,10 @@ fabrication-toolkit-options.json
 __pycache__/
 *.py[cod]
 
-# Keep only deliberate release images outside the PlatformIO build tree
+# Firmware build outputs
 *.elf
 *.eep
 *.o
 *.map
 *.hex
 *.bin
-!/firmware/releases/*/OLE-ATtiny1616-*.hex
-!/firmware/releases/*/OLE-ATtiny1616-*.bin

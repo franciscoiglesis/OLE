@@ -25,7 +25,7 @@ void testPowerAndColorCycle() {
   Device d;
   d.run(false, 3000);
   CHECK(d.frames == 0 && d.earring.litPixels() == 0);
-  CHECK(d.earring.brightness() == 16 && d.earring.speed() == 12);
+  CHECK(d.earring.brightness() == 16 && d.earring.speed() == 24);
   d.press(29);
   CHECK(d.frames == 0);
   d.press(30);
@@ -65,7 +65,7 @@ void testDebounceAndTimeout() {
   d.run(false, 1500);
   CHECK(d.frames > before + 50);
   d.tap();
-  CHECK(d.earring.speed() == 12 && d.earring.hue(1) < 8192);
+  CHECK(d.earring.speed() == 24 && d.earring.hue(1) < 8192);
   d.press(1000, 1500);
   d.tap();
   CHECK(d.earring.brightness() == 16 && d.earring.hue(1) / 8192 == 1);
@@ -88,11 +88,11 @@ void testAdjustments() {
   }
   CHECK(low == 6 && high == 100);
   d.run(false, 70);
-  CHECK(d.earring.speed() == 12);
+  CHECK(d.earring.speed() == 24);
   d.press(2999);
   auto brightness = d.earring.brightness();
   d.press(45);
-  CHECK(d.earring.brightness() != brightness && d.earring.speed() == 12);
+  CHECK(d.earring.brightness() != brightness && d.earring.speed() == 24);
   d.press(3000);
   int peak = 0;
   for (int i = 0; i < 7000; ++i) {
@@ -145,14 +145,14 @@ void testStuckButton() {
   Device justShort;
   justShort.press(14999);
   justShort.press(40);
-  CHECK(justShort.earring.speed() == 13);
+  CHECK(justShort.earring.speed() == 25);
 
   Device boundary;
   boundary.tap();
   boundary.press(15000);
   CHECK(boundary.earring.canSleep() && !boundary.earring.needsPixelPower());
   boundary.tap();
-  CHECK(boundary.earring.speed() == 12 && boundary.earring.litPixels() == 8);
+  CHECK(boundary.earring.speed() == 24 && boundary.earring.litPixels() == 8);
 
   for (int gesture = 0; gesture < 3; ++gesture) {
     Device d;
@@ -173,5 +173,43 @@ void testStuckButton() {
     CHECK(d.earring.canSleep() && !d.earring.needsPixelPower());
     d.tap();
     CHECK(d.earring.litPixels() == 8);
+  }
+}
+
+void testSpeedSweep() {
+  Device d;
+  d.now = UINT32_MAX - 3130;
+  d.press(3000);
+  d.run(true, 60);
+  CHECK(d.earring.speed() == 25);
+  // Two complete cycles, including the first repeat at 60 ms.
+  for (int step = 2; step <= 400; ++step) {
+    d.run(true, 1);
+    const int phase = (24 + step) % 200;
+    const int speed = phase <= 100 ? phase : 200 - phase;
+    CHECK(d.earring.speed() == speed);
+    CHECK(d.earring.litPixels() == (speed ? 1 + (speed - 1) * 7 / 99 : 0));
+    CHECK(d.earring.hue(0) == 32768 + 32767 * speed / 100);
+    d.run(true, 29);
+    CHECK(d.earring.speed() == speed);
+  }
+  d.run(false, 80);
+  CHECK(d.earring.speed() == 24 && d.earring.canSleep());
+}
+
+void testAnimationRate() {
+  const int speeds[] = {1, 24, 50, 100};
+  for (int speed : speeds) {
+    Device d;
+    if (speed != 24) {
+      d.press(3000);
+      const int steps = speed == 1 ? 175 : speed - 24;
+      d.press(30 * steps + 1);
+    }
+    d.tap();
+    CHECK(d.earring.speed() == speed);
+    const uint16_t start = d.earring.hue(0);
+    d.run(false, 160);
+    CHECK(d.earring.hue(0) - start == 80 * speed);
   }
 }

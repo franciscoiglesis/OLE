@@ -6,15 +6,18 @@ brightness and speed, or freeze the animation. A 20 F supercapacitor stores
 energy and charges via USB-C.
 
 <p align="center">
-  <img src="docs/ole-front.png" width="36%" alt="Front of OLE with eight RGB LEDs around the controller and six programming pads at the bottom">
-  <img src="docs/ole-back.png" width="36%" alt="Back of OLE with the horizontal supercapacitor in the center, USB-C on the left and the button at the bottom">
+  <img src="docs/photos/ole-front.png" width="36%" alt="Front of OLE with eight RGB LEDs around the controller and six programming pads at the bottom">
+  <img src="docs/photos/ole-back.png" width="36%" alt="Back of OLE with the horizontal supercapacitor in the center, USB-C on the left and the button at the bottom">
 </p>
 
 *KiCad renders of the assembled board, with the mounting hole at the top.
 See the [angled view and STEP models](board/OLE.3dshapes/README.md).*
 
-**[Download version 1.0.0](https://github.com/franciscoiglesis/OLE/releases/tag/v1.0.0)**
-for the firmware and JLCPCB order files.
+**Source revision 1.1.0** · [Download firmware and JLCPCB files from GitHub Releases](https://github.com/franciscoiglesis/OLE/releases)
+
+Choose the release that matches your PCB. Firmware 1.1.0 requires R16 to
+measure the supercapacitor voltage and dim the LEDs as the charge falls.
+If the matching release is unavailable, build from the corresponding source.
 
 **Prototype status.** The design passed the project's KiCad checks, host
 simulations and timing tests on the compiled AVR code. Charging time, runtime,
@@ -27,8 +30,8 @@ The electrical values below are design targets or calculations.
 | --- | --- |
 | Charge OLE and use the button | [Illustrated quick guide](docs/quick-start.svg) |
 | Open the hardware in KiCad 10 | [Project](board/OLE.kicad_pro) · [Schematic](board/OLE.kicad_sch) · [PCB](board/OLE.kicad_pcb) |
-| Order the board and assembly | [Gerbers and drills](production/OLE.zip) · [BOM](production/OLE_bom.csv) · [CPL](production/OLE_positions.csv) |
-| Flash the prebuilt firmware | [Intel HEX](firmware/releases/1.0.0/OLE-ATtiny1616-1.0.0.hex) · [Raw BIN](firmware/releases/1.0.0/OLE-ATtiny1616-1.0.0.bin) · [SHA-256](firmware/releases/1.0.0/SHA256SUMS) |
+| Order the board and assembly | [JLCPCB order files and placement instructions](#jlcpcb-assembly) |
+| Flash the prebuilt firmware | [Download and verify the firmware](firmware/README.md#prebuilt-firmware) |
 | Build or program the ATtiny1616 | [PlatformIO project](firmware/platformio.ini) · [Firmware guide](firmware/README.md) |
 | Change the button gestures or animations | [Controller](firmware/include/Earring.h) |
 | Inspect the LED driver, power switch and sleep logic | [Hardware interface](firmware/src/main.cpp) |
@@ -65,9 +68,11 @@ Release to keep the setting until reset. If you miss the 1.5 s window, the
 setting stays unchanged.
 
 - **Brightness** starts at 16 and ranges from 6 to 100. Select a color mode
-  first to see the changes.
-- **Speed** starts at 12 and ranges from 0 to 50. The LEDs show a speed
-  gauge while you adjust it. Release at zero to freeze the animation.
+  first to see the changes. At low charge the LEDs may stay dim even as you
+  increase the setting. They recover your selected brightness as you recharge.
+- **Speed** starts at 24 and ranges from 0 to 100. The LED gauge takes
+  three seconds to sweep from zero to full speed. Release at zero to freeze
+  the animation.
 - **Long hold** turns the LEDs off after 15 s. Release the button to unlock it.
 
 ## Power and charging
@@ -76,6 +81,7 @@ setting stays unchanged.
 | --- | --- | --- |
 | USB-C input | J4, U8 HUSB237 | 5 V input with VSET tied to ground |
 | Supercapacitor charger | U3 CN3125, C1 | 79.2 mA constant current, then 2.856 V constant voltage |
+| Voltage sensing | R16, U5 PA2 | 15 kΩ in series from VCAP to ADC0 input AIN2 |
 | Boost converter | U1 TPS61070 | 3.90 V for the ATtiny1616 and the LED switch |
 | LED switch | U9 TPS22919 | PA5 connects the LED rail only when needed |
 | Display | LED1–LED8, WS2812B-B-V6 | PA4 drives the eight pixels in GRB order |
@@ -91,6 +97,23 @@ capacitance tolerance and the running electronics affect actual charge time.
 The nominal stored energy at 20 F is about 82 J. Usable energy depends on
 load and the [boost converter](https://www.ti.com/lit/ds/symlink/tps61070.pdf).
 The converter remains connected when the display is off.
+
+### Adaptive brightness
+
+The firmware applies the lower of your brightness setting and the limit below.
+At the default setting of 16, dimming starts just below 1.70 V. Higher settings
+start dimming earlier. The limit also applies to the speed gauge and frozen
+animations. You can still change the selected brightness while the limit is
+active.
+
+| Supercapacitor voltage | ≤ 1.20 V | 1.40 V | 1.60 V | 1.80 V | 2.00 V | 2.20 V | ≥ 2.40 V |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Maximum brightness | 6 | 8 | 12 | 20 | 35 | 60 | 100 |
+
+The [voltage monitor](firmware/README.md#voltage-monitor) interpolates
+between these provisional limits. The minimum stays at 6 while the display
+is on. Actual runtime gains and the lowest usable voltage still need bench
+measurements.
 
 ## Building the board
 
@@ -117,17 +140,20 @@ The converter remains connected when the display is off.
 
 ### JLCPCB assembly
 
-The [production files](production/) match this revision. Upload
-[OLE.zip](production/OLE.zip) for the bare PCB. For assembly on both sides,
-also supply [OLE_bom.csv](production/OLE_bom.csv) and
-[OLE_positions.csv](production/OLE_positions.csv). The BOM contains 21 part
-numbers for 43 placements. Fit C1 separately after assembly.
+Download all three files from the **Assets** section of the same
+[GitHub release](https://github.com/franciscoiglesis/OLE/releases).
+Upload `OLE.zip` for the bare PCB. For assembly on both sides, also supply
+`OLE_bom.csv` and `OLE_positions.csv`. Revision 1.1.0 uses 21 part numbers
+for 44 placements. Fit C1 separately after assembly.
 
 To regenerate these files after editing the board, update the PCB from the
 schematic, save it and run [Fabrication Toolkit 5.3.1](https://github.com/bennymeg/Fabrication-Toolkit/releases/tag/5.3.1)
 in KiCad 10. Set the archive name to `OLE`, refill the zones, exclude DNP
 parts from the BOM and disable automatic translations. Review the three
-order files in `board/production/` before copying them into `production/`.
+order files in `board/production/` and copy them to `dist/1.1.0/`.
+Keep the [firmware package](firmware/README.md#package-a-release) for the
+same revision there. Attach those files to the corresponding GitHub release
+after verification. Git ignores these local exports.
 
 LED1–LED8 use [Worldsemi WS2812B-B-V6, C52941391](https://jlcpcb.com/partdetail/Worldsemi-LED/C52941391).
 The PCB retains 1.50 × 0.90 mm pads. The [V6 drawing](https://datasheet.lcsc.com/datasheet/pdf/f62a9043183a936d8e1a262068b5c29e.pdf#page=2)

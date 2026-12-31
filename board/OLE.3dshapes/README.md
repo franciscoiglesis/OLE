@@ -1,7 +1,7 @@
 # OLE assembly models
 
 <p align="center">
-  <img src="../../docs/ole-angle.png" width="48%" alt="Oblique rear view showing the bent supercapacitor leads, USB-C opening and push button">
+  <img src="../../docs/photos/ole-angle.png" width="48%" alt="Oblique rear view showing the bent supercapacitor leads, USB-C opening and push button">
 </p>
 
 Open [OLE.kicad_pcb](../OLE.kicad_pcb) in KiCad 10 and choose **View → 3D Viewer**.
@@ -10,7 +10,7 @@ DNP for assembly and soldered by hand afterward. J2 is a set of programming
 contacts, H1 is a mounting hole and the two graphics footprints supply artwork.
 
 The PCB and local footprint libraries use `${KIPRJMOD}` paths. Keep the
-`board` directory together. All 15 STEP files for the 44 fitted parts are
+`board` directory together. All 15 STEP files for the 45 fitted parts are
 included, so the viewer needs no system 3D model library.
 
 ## Package drawings

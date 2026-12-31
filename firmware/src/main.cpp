@@ -56,9 +56,13 @@ void sleepUntilChange(bool pressed) {
 }
 
 void setup() {
-  // No analog measurements. Keep unused pins high impedance, including UART.
+  // PA2 senses VCAP through R16. Leave its digital input buffer and pull-up off.
   ADC0.CTRLA = 0;
   ADC1.CTRLA = 0;
+  ADC0.MUXPOS = ADC_MUXPOS_AIN2_gc;
+  ADC0.CTRLC = ADC_REFSEL_VDDREF_gc | ADC_SAMPCAP_bm | ADC_PRESC_DIV16_gc;
+  ADC0.SAMPCTRL = 6;  // Two fixed plus six extra cycles at 625 kHz for the 15 kΩ source.
+  ADC0.CTRLB = ADC_SAMPNUM_ACC4_gc;
   for (uint8_t pin = 0; pin < NUM_DIGITAL_PINS; ++pin) {
     if (pin != buttonPin && pin != pixelPin && pin != enablePin && pin != PIN_PA0) {
       pinConfigure(pin, PIN_INPUT_DISABLE);
@@ -120,8 +124,29 @@ void sendPixels() {
 }
 #endif
 
-void drawFrame() {
-  strip.setBrightness(earring.brightness());
+uint16_t readCapMillivolts() {
+  ADC0.CTRLA = ADC_ENABLE_bm;
+  ADC0.INTFLAGS = ADC_RESRDY_bm;
+  ADC0.COMMAND = ADC_STCONV_bm;
+  while (!(ADC0.INTFLAGS & ADC_RESRDY_bm)) {}
+  const uint16_t sum = ADC0.RES;
+  ADC0.CTRLA = 0;
+  // Four accumulated 10-bit samples, referenced to the nominal boost output.
+  return (sum * 3900UL + 2048) / 4096;
+}
+
+uint8_t brightnessLimit(uint16_t mv) {
+  // Linear segments every 200 mV from 1.2 V to 2.4 V, rounded down.
+  static constexpr uint8_t limits[] = {6, 8, 12, 20, 35, 60, 100};
+  if (mv <= 1200) return limits[0];
+  if (mv >= 2400) return limits[6];
+  const uint8_t i = (mv - 1200) / 200;
+  return limits[i] + (limits[i + 1] - limits[i]) * (mv % 200) / 200;
+}
+
+void drawFrame(uint8_t limit) {
+  const uint8_t requested = earring.brightness();
+  strip.setBrightness(requested < limit ? requested : limit);
   const uint8_t lit = earring.litPixels();
   for (uint8_t i = 0; i < Earring::pixelCount; ++i) {
     const uint32_t color = i < lit ? strip.gamma32(strip.ColorHSV(earring.hue(i))) : 0;
@@ -131,26 +156,39 @@ void drawFrame() {
 }
 
 // False keeps the CPU awake until the first frame has been transmitted.
-bool updatePixels(uint32_t now, bool redraw) {
+bool updatePixels(uint32_t now, bool redraw, bool refresh) {
   enum Supply : uint8_t { Off, Starting, Ready };
   static Supply supply = Off;
-  static uint32_t startedAt;
-  if (!redraw && supply != Starting) return true;
+  static uint32_t startedAt, sampledAt;
+  static uint16_t acceptedMv;
+  static uint8_t limit;
 
   if (supply == Off) {
-    if (!earring.needsPixelPower()) return true;
+    if (!redraw || !earring.needsPixelPower()) return true;
     digitalWrite(pixelPin, LOW);
     digitalWrite(enablePin, HIGH);
     startedAt = now;
     supply = Starting;
   }
-  if (supply == Starting) {
-    // Keep sampling S1 during the TPS22919 ramp and the WS2812B reset interval.
-    if (now - startedAt < 5) return false;
-    supply = Ready;
-  }
+  // Keep sampling S1 during the TPS22919 ramp and the WS2812B reset interval.
+  const bool first = supply == Starting;
+  if (first && now - startedAt < 5) return false;
 
-  drawFrame();
+  if (earring.needsPixelPower() && (first || refresh || now - sampledAt >= 1000)) {
+    sampledAt = now;
+    const uint16_t mv = readCapMillivolts();
+    // Respond immediately to drops. Require a 20 mV rise to restore brightness.
+    if (first || mv < acceptedMv || mv >= acceptedMv + 20) {
+      acceptedMv = mv;
+      limit = brightnessLimit(mv);
+    }
+    // Frozen frames can also be awake during a button gesture.
+    if (earring.speed() == 0) redraw = true;
+  }
+  if (!first && !redraw && !refresh) return true;
+  supply = Ready;
+
+  drawFrame(limit);
   if (!earring.needsPixelPower()) {
     // Keep U9 on while the black frame latches. Leave DIN low after power-off.
     digitalWrite(pixelPin, LOW);
@@ -164,12 +202,13 @@ bool updatePixels(uint32_t now, bool redraw) {
 void loop() {
   const bool pressed = digitalRead(buttonPin) == LOW;
   const uint32_t now = millis();
-  bool redraw = earring.update(now, pressed);
+  const bool redraw = earring.update(now, pressed);
+  bool refresh = false;
   if (refreshPending) {
     refreshPending = false;
-    if (!pressed && earring.needsPixelPower()) redraw = true;
+    refresh = !pressed && earring.needsPixelPower();
   }
-  const bool settled = updatePixels(now, redraw);
+  const bool settled = updatePixels(now, redraw, refresh);
   const bool idle = settled && earring.canSleep();
   setStaticRefresh(idle && earring.needsPixelPower());
   if (idle) sleepUntilChange(pressed);

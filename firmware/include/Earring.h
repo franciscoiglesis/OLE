@@ -30,12 +30,14 @@ class Earring {
       action = Locked;
     }
     if (down && pressed && (action == Brightness || action == Speed)) {
-      const uint8_t interval = action == Brightness ? 30 : 60;
+      constexpr uint8_t interval = 30;
+      // Delay the first speed repeat so a short press still advances just once.
+      const uint8_t delay = action == Speed && actionAt == pressedAt ? 60 : interval;
       const uint32_t elapsed = now - actionAt;
-      if (elapsed >= interval) {
-        const uint32_t steps = elapsed / interval;
-        actionAt += steps * interval;
-        adjust(steps);
+      if (elapsed >= delay) {
+        const uint32_t extra = (elapsed - delay) / interval;
+        actionAt += delay + extra * interval;
+        adjust(1 + extra);
       }
     }
 
@@ -87,7 +89,7 @@ class Earring {
   // Below 6, gamma correction and 8-bit scaling flatten entire hue bands.
   static constexpr uint8_t minBrightness = 6;
   static constexpr uint8_t brightnessRange = 100 - minBrightness;
-  static constexpr uint8_t maxSpeed = 50;
+  static constexpr uint8_t maxSpeed = 100;
   static constexpr uint8_t bandCount = 8;
   static constexpr uint16_t bandWidth = 65536UL / bandCount;
   enum Mode : uint8_t { Off, Rainbow, FirstBand };
@@ -101,7 +103,7 @@ class Earring {
   Action action = Idle;
   uint8_t mode = Off;
   uint8_t brightnessStep = 16 - minBrightness;
-  uint8_t speedStep = 12;
+  uint8_t speedStep = 24;
   bool rawPressed = false;
   bool down = false;
   bool dirty = false;

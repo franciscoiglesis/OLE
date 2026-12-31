@@ -1,7 +1,2 @@
-# Preserve programmer images, checksums and JLCPCB exports across platforms.
-*.hex binary
-*.bin binary
 *.step binary
-/production/*.csv -text whitespace=cr-at-eol
-SHA256SUMS text eol=lf
 *.sh text eol=lf

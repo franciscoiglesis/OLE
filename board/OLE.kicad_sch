@@ -6,8 +6,8 @@
 	(paper "A3")
 	(title_block
 		(title "OLE - Open LED Earring")
-		(date "2026-12-29")
-		(rev "1.0.0")
+		(date "2026-12-30")
+		(rev "1.1.0")
 		(comment 1 "USB-C   /   5 V PD     •     20 F EDLC     •     3.9 V boost")
 		(comment 2 "ATtiny1616     /     J2    UPDI + UART     /     8 RGB LEDs")
 	)
@@ -4545,7 +4545,7 @@
 	)
 	(text "UART RX"
 		(exclude_from_sim no)
-		(at 125.73 160.02 0)
+		(at 125.73 166.37 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4557,7 +4557,7 @@
 	)
 	(text "PB2"
 		(exclude_from_sim no)
-		(at 110.49 153.67 0)
+		(at 110.49 160.02 0)
 		(effects
 			(font
 				(size 1.32 1.32)
@@ -4596,7 +4596,7 @@
 	)
 	(text "PB3"
 		(exclude_from_sim no)
-		(at 110.49 160.02 0)
+		(at 110.49 166.37 0)
 		(effects
 			(font
 				(size 1.32 1.32)
@@ -4848,7 +4848,7 @@
 	)
 	(text "LED enable"
 		(exclude_from_sim no)
-		(at 125.73 147.32 0)
+		(at 125.73 153.67 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4873,7 +4873,7 @@
 	)
 	(text "PA4"
 		(exclude_from_sim no)
-		(at 110.49 140.97 0)
+		(at 110.49 147.32 0)
 		(effects
 			(font
 				(size 1.32 1.32)
@@ -4899,7 +4899,7 @@
 	)
 	(text "PA5"
 		(exclude_from_sim no)
-		(at 110.49 147.32 0)
+		(at 110.49 153.67 0)
 		(effects
 			(font
 				(size 1.32 1.32)
@@ -4999,9 +4999,22 @@
 		)
 		(uuid "9d7ec709-3e1a-56e1-9e5e-30ce15b391d8")
 	)
+	(text "PA2"
+		(exclude_from_sim no)
+		(at 110.49 140.97 0)
+		(effects
+			(font
+				(size 1.32 1.32)
+				(bold yes)
+				(color 50 72 91 1)
+			)
+			(justify left)
+		)
+		(uuid "72b51070-3f15-5bbf-8ac0-31b96ddabe88")
+	)
 	(text "PC0"
 		(exclude_from_sim no)
-		(at 110.49 166.37 0)
+		(at 110.49 172.72 0)
 		(effects
 			(font
 				(size 1.32 1.32)
@@ -5036,6 +5049,18 @@
 			(justify left)
 		)
 		(uuid "adb58eb1-cd35-5493-abb8-e17fb6e7b2d7")
+	)
+	(text "VCAP sense"
+		(exclude_from_sim no)
+		(at 125.73 140.97 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(color 50 72 91 1)
+			)
+			(justify left)
+		)
+		(uuid "1cdc995f-d442-5bb8-8038-48df437a0c81")
 	)
 	(text "04    Microcontroller"
 		(exclude_from_sim no)
@@ -5091,7 +5116,7 @@
 	)
 	(text "UART TX"
 		(exclude_from_sim no)
-		(at 125.73 153.67 0)
+		(at 125.73 160.02 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5116,7 +5141,7 @@
 	)
 	(text "Pixel data"
 		(exclude_from_sim no)
-		(at 125.73 140.97 0)
+		(at 125.73 147.32 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5217,7 +5242,7 @@
 	)
 	(text "Button"
 		(exclude_from_sim no)
-		(at 125.73 166.37 0)
+		(at 125.73 172.72 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5682,10 +5707,6 @@
 		(uuid "5024e936-fbbf-4e25-a3fb-bb3acd7b6277")
 	)
 	(no_connect
-		(at 48.26 153.67)
-		(uuid "66f4c8b8-43bb-4f7a-b471-fefb45b290a6")
-	)
-	(no_connect
 		(at 48.26 135.89)
 		(uuid "6bf99738-a502-418f-a7dc-e4363396e6e2")
 	)
@@ -5726,6 +5747,26 @@
 			(type default)
 		)
 		(uuid "02fbac49-8039-48c6-a838-4f5880724a3a")
+	)
+	(wire
+		(pts
+			(xy 34.29 153.67) (xy 48.26 153.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1e9b1d30-61f3-5941-8666-5dc4e8d0a1a7")
+	)
+	(wire
+		(pts
+			(xy 20.32 153.67) (xy 26.67 153.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "77eab8b0-a58e-53d4-8b39-83823e5b613e")
 	)
 	(wire
 		(pts
@@ -7816,6 +7857,26 @@
 			(justify left bottom)
 		)
 		(uuid "b4c50d17-ba74-4f5a-920e-c0d2cee787e3")
+	)
+	(label "VCAP_SENSE"
+		(at 34.29 153.67 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "eea3d652-929a-59c7-a7a3-f3630c21b0ec")
+	)
+	(label "VCAP"
+		(at 20.32 153.67 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3fd64038-8f91-5b64-a37f-46871edb862b")
 	)
 	(label "VCAP"
 		(at 293.37 60.96 0)
@@ -12150,6 +12211,118 @@
 			(project "OLE"
 				(path "/d7269d2a-b8c0-422d-8f25-f79ea31bf75e"
 					(reference "R12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 30.48 153.67 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "24824ac8-15ed-54ac-945c-ba8d0077fda3")
+		(property "Reference" "R16"
+			(at 30.48 151.13 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "15k"
+			(at 30.48 156.21 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.16 1.16)
+				)
+			)
+		)
+		(property "Footprint" "OLE_NoSilk:R_0603_1608Metric"
+			(at 30.48 153.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.16 1.16)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C22809.pdf"
+			(at 30.48 153.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.16 1.16)
+				)
+			)
+		)
+		(property "Description" "1% thick film, 100 mW"
+			(at 30.48 153.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.16 1.16)
+				)
+			)
+		)
+		(property "MPN" "0603WAF1502T5E"
+			(at 30.48 153.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.16 1.16)
+				)
+			)
+		)
+		(property "LCSC" "C22809"
+			(at 30.48 153.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.16 1.16)
+				)
+			)
+		)
+		(property "BASIC?" "1"
+			(at 30.48 153.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.16 1.16)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cb4bc710-44da-59eb-9bd1-c5aa6c33c39a")
+		)
+		(pin "2"
+			(uuid "7c927d34-d735-5afa-9542-f09db542a9f4")
+		)
+		(instances
+			(project "OLE"
+				(path "/d7269d2a-b8c0-422d-8f25-f79ea31bf75e"
+					(reference "R16")
 					(unit 1)
 				)
 			)
