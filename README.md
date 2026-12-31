@@ -28,7 +28,7 @@ The electrical values below are design targets or calculations.
 
 | Task | Files |
 | --- | --- |
-| Charge OLE and use the button | [Illustrated quick guide](docs/quick-start.svg) |
+| Charge OLE and use the button | [Quick guide with animations (HTML)](docs/quickguide/index.html) · [Print guide (US Letter PDF)](docs/quickguide/OLE-Quick-Guide.pdf) |
 | Open the hardware in KiCad 10 | [Project](board/OLE.kicad_pro) · [Schematic](board/OLE.kicad_sch) · [PCB](board/OLE.kicad_pcb) |
 | Order the board and assembly | [JLCPCB order files and placement instructions](#jlcpcb-assembly) |
 | Flash the prebuilt firmware | [Download and verify the firmware](firmware/README.md#prebuilt-firmware) |

@@ -25,10 +25,6 @@ fp-info-cache
 *-cache.lib
 *-rescue.lib
 
-# Unused board variant and unapplied charger experiment
-/board/2x1.kicad_pcb
-/board/OLE-carga-305mA.patch
-
 # Local release assets and fabrication exports
 /dist/
 /firmware/releases/
